@@ -10662,19 +10662,17 @@ function showToast(text) {
   stage.appendChild(pm);
   var pmIn = pm.querySelector(".hub-in"), pmAvs = pm.querySelector(".hub-avs"), pmOk = pm.querySelector(".hub-pm-ok");
   var pmSel = "def", pmFirst = false, pmCustom = null;
-  /* 清單第一格是「上傳」，有上傳過的話第二格是自己的頭像，後面接 45 個內建頭像 */
+  /* 清單：45 個內建頭像在前，有上傳過的話接著是自己的頭像，最後一格是「上傳」(2026/12-24 使用者：上傳放最尾) */
   var upBtn = el("button", "hub-avb hub-up", '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V5"/><path d="M7.5 9.5L12 5l4.5 4.5"/><path d="M5 15v3a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3"/></svg><span>上傳</span>');
   upBtn.type = "button";
   upBtn.title = "上傳自己的頭像";
   upBtn.setAttribute("aria-label", "上傳自己的頭像");
-  pmAvs.appendChild(upBtn);
   var cuBtn = el("button", "hub-avb");
   cuBtn.type = "button";
   cuBtn.dataset.id = "custom";
   cuBtn.title = "我上傳的頭像";
   cuBtn.setAttribute("role", "option");
   cuBtn.innerHTML = '<img alt="我上傳的頭像">';
-  pmAvs.appendChild(cuBtn);
   AVS.forEach(function (a) {
     var b = el("button", "hub-avb");
     b.type = "button";
@@ -10683,6 +10681,8 @@ function showToast(text) {
     b.innerHTML = '<img alt="" loading="lazy" src="' + a.src + '">';
     pmAvs.appendChild(b);
   });
+  pmAvs.appendChild(cuBtn);
+  pmAvs.appendChild(upBtn);
   pmAvs.addEventListener("click", function (e) {
     var b = e.target.closest(".hub-avb");
     if (!b) return;
@@ -10799,7 +10799,7 @@ function showToast(text) {
     pmSel = "custom";
     cropClose();
     pmSync();
-    pmAvs.scrollTop = 0;
+    pmAvs.scrollTop = pmAvs.scrollHeight;   /* 自己的頭像在清單最後，捲到底讓它看得到 */
   });
   function pmCheck() {
     var n = cleanName(pmIn.value), L = len(n), err = "";
