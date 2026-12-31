@@ -2343,6 +2343,9 @@ body{display:block;padding:0;min-height:0;background:#0a0714;
 
 /* 提示訊息：原本在聊天室輸入列上方 */
 .hub-stage .toast{bottom:56px;z-index:60;max-width:86%;box-sizing:border-box;white-space:normal;text-align:center;line-height:1.4;}
+/* 12-31 進場的「歡迎回來」放在畫面正中間(放大一點、從小彈出來) */
+.hub-stage .toast.mid{top:50%;bottom:auto;transform:translate(-50%,-50%) scale(.85);font-size:16px;padding:14px 28px;border-radius:24px;}
+.hub-stage .toast.mid.show{transform:translate(-50%,-50%) scale(1);}
 
 /* 首頁選單：面板變高時，四張卡維持原尺寸、置中 */
 .hub-stage .fun-panel[data-view="menu"] #funMenu{align-content:center;}
@@ -2607,6 +2610,47 @@ body{position:fixed;left:0;top:0;width:100%;height:100%;touch-action:manipulatio
 .hub-ch-btns{justify-content:center;}
 .hub-ch-btns .hub-ch-go{min-width:140px;}
 .hub-lm-btns .hub-lm-foot{flex:1;text-align:center;}
+
+/* ===== 全體排行榜(2026/12-31) ===== */
+.hub-me-who{flex:0 1 auto;}
+.hub-me-lb{margin-left:auto;padding:0 11px 0 9px;}
+.hub-me-lb + .hub-me-rec{margin-left:0;}
+.hub-lbdlg{height:min(480px,calc(100% - 16px));}
+.hub-stage[data-cols="3"] .hub-dlg.hub-lbdlg{width:440px;}
+.hub-lb-h svg{width:16px;height:16px;color:#f2d68c;flex:0 0 16px;}
+.hub-lb-tabs{flex:0 0 auto;display:flex;gap:3px;padding:2px;border-radius:9px;background:rgba(0,0,0,.25);}
+.hub-lb-tab{flex:1 1 0;min-width:0;height:24px;padding:0;border:0;border-radius:7px;background:transparent;color:#b9b2dc;
+  font-family:inherit;font-size:11.5px;font-weight:bold;cursor:pointer;white-space:nowrap;transition:background-color .12s ease,color .12s ease;}
+.hub-lb-tab:hover{color:#fff;background:rgba(255,255,255,.06);}
+.hub-lb-tab.on{background:linear-gradient(180deg,#f7d871,#e2a92a);color:#4a2a00;box-shadow:0 1px 3px rgba(0,0,0,.4);}
+.hub-lb-tab[data-g="all"]{flex:1.1 1 0;}
+.hub-lb-sub{flex:0 0 auto;font-size:10.5px;color:var(--text-dim);text-align:center;}
+.hub-lb-list{flex:1 1 auto;min-height:60px;overflow-y:auto;display:flex;flex-direction:column;gap:2px;padding:3px;border-radius:7px;background:rgba(0,0,0,.22);
+  overscroll-behavior:contain;}
+.hub-lb-list .hub-empty{margin:auto;text-align:center;line-height:1.7;color:var(--text-dim);font-size:11.5px;}
+.hub-lb-row{flex:0 0 auto;display:flex;align-items:center;gap:7px;padding:4px 7px 4px 4px;border-radius:7px;font-size:11.5px;white-space:nowrap;
+  border:1px solid transparent;}
+.hub-lb-row:nth-child(odd){background:rgba(255,255,255,.035);}
+.hub-lb-row.me{background:rgba(242,190,60,.16);border-color:rgba(247,210,100,.6);}
+.hub-lb-row .rk{flex:0 0 22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:bold;color:#c9c2ea;font-variant-numeric:tabular-nums;}
+.hub-lb-row .rk.m1{background:linear-gradient(180deg,#ffe58a,#e0a51f);color:#5a3500;box-shadow:0 0 0 1.5px #fff3b8 inset;}
+.hub-lb-row .rk.m2{background:linear-gradient(180deg,#f1f4fa,#a9b2c4);color:#2f3747;}
+.hub-lb-row .rk.m3{background:linear-gradient(180deg,#f3c08e,#b8703a);color:#4a2306;}
+.hub-lb-row .hub-av{width:26px;height:26px;}
+.hub-lb-row .nm{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:4px;overflow:hidden;color:#f1ecff;font-weight:bold;}
+.hub-lb-row .nm i{flex:0 0 auto;font-style:normal;font-size:9.5px;padding:1px 5px;border-radius:7px;background:#f2b21c;color:#4a2a00;}
+.hub-lb-row .sc{flex:0 0 auto;color:#ffe28a;font-weight:bold;font-variant-numeric:tabular-nums;}
+.hub-lb-row .ex{flex:0 0 52px;text-align:right;color:#9d96c6;font-size:10px;font-variant-numeric:tabular-nums;}
+.hub-lb-row .ex:empty{flex-basis:0;}
+.hub-lb-gap{text-align:center;color:#8f88b8;line-height:10px;}
+.hub-lb-foot{flex:0 0 auto;display:flex;align-items:center;gap:6px;}
+.hub-lb-st{flex:1;min-width:0;font-size:10.5px;color:var(--text-dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.hub-lb-st .err{color:#ff9aa9;}
+.hub-lb-st .wait{color:#9fe8b8;}
+.hub-lb-st .tm{color:#7f78a8;}
+.hub-lb-foot .hub-btn{min-width:0;}
+.hub-lb-foot .hub-btn:disabled{opacity:.5;cursor:default;}
 
 /* ===== 過街激戰(hub_kv.js) =====
    面板沿用喵喵過街的樣式(class 一樣：fun-game kd、kd-stage、kd-lives…)，這裡只補對戰多出來的東西 */
@@ -15887,7 +15931,7 @@ var kv = null;
       pmBack = null;
       pm.classList.remove("on");
       pmIn.blur();
-      showToast("歡迎，" + n + "！");
+      toastMid("歡迎，" + n + "！");
       return;
     }
     var prev = { profile: D.profile, customAv: D.customAv };
@@ -16025,7 +16069,19 @@ var kv = null;
     if (busy) { showToast("「" + GNAME[busy] + "」還在進行中，請先玩完再切換暱稱"); return; }
     if (!selectProfile(id)) { renderLogin(); return; }
     lm.classList.remove("on");
-    showToast((lmOpt.from === "menu" ? "已切換為 " : "歡迎回來，") + D.profile.name + (lmOpt.from === "menu" ? "" : "！"));
+    if (lmOpt.from === "menu") showToast("已切換為 " + D.profile.name);
+    else toastMid("歡迎回來，" + D.profile.name + "！");
+  }
+  /* 12-31 使用者：「初始 歡迎回來 標籤 請置放畫面中央」—— 進場時的「歡迎回來，○○！」(和第一次建立暱稱的「歡迎，○○！」)放在畫面正中間；
+     其他提示(已儲存、已切換為…)照舊在下面。class mid 在提示收起來之後才拿掉，不會影響下一個提示 */
+  var toastMidT = 0;
+  function toastMid(text) {
+    var t = document.getElementById("toast");
+    if (!t) { showToast(text); return; }
+    clearTimeout(toastMidT);
+    t.classList.add("mid");
+    showToast(text);
+    toastMidT = setTimeout(function () { t.classList.remove("mid"); }, 2600);
   }
   lm.querySelector(".hub-lm-go").addEventListener("click", function (e) { e.stopPropagation(); confirmLogin(); });
 
@@ -16207,6 +16263,359 @@ var kv = null;
     else if (lm.classList.contains("on")) closeLogin();
     else if (cm.classList.contains("on")) closeChooser();
   });
+
+    /* ===== 全體排行榜(2026/12-31)：所有玩家的成績存到 Firebase Realtime Database =====
+     使用者：「想做所有玩家的排行榜，以及後續想做可以雙人對戰的內容」「親友創立的帳號與遊戲歷程與紀錄就可以統計比較」。
+     ‧ 用 REST(fetch)直接讀寫，不另外載入 Firebase SDK。連不上時遊戲照玩，紀錄先存在本機，連上後自動補傳。
+     ‧ 資料庫裡的樣子(根節點 v1)：
+         players/<暱稱ID>       { n 暱稱, av 頭像編號, img 自訂頭像縮圖(64px), plays {各遊戲場數}, t 最後同步時間 }
+         boards/<遊戲>/<暱稱ID> 各遊戲最佳成績(和「我的紀錄」同一個成績)
+         plays/<暱稱ID>/<自動編號> 每一局一筆 { g 遊戲, t 時間, txt 說明, nb 是否新紀錄, s 細項 }
+     ‧ 暱稱ID 就是本機每個暱稱的 id(u 開頭)，一個暱稱一筆；同一台裝置的多個暱稱各自上榜。 */
+  var LB_CFG = {
+    apiKey: "AIzaSyAdQIodYfNf2R1tu_LHwVfZhcIsFf8P9iI",
+    authDomain: "bl69-easygame.firebaseapp.com",
+    databaseURL: "https://bl69-easygame-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "bl69-easygame",
+    storageBucket: "bl69-easygame.firebasestorage.app",
+    messagingSenderId: "681130115940",
+    appId: "1:681130115940:web:bb53fbb0783346f88a3071"
+  };
+  window.HUB_FIREBASE = LB_CFG;                 /* 之後做雙人對戰會用到同一個專案 */
+  var LB_ROOT = "v1";
+  var LB_SENT = "meow-mini-games:lb-sent";      /* 每個暱稱上次傳上去的內容(一樣就不重傳) */
+  var LB_OUT = "meow-mini-games:lb-out";        /* 還沒傳上去的每局紀錄 */
+  var LB_OUT_MAX = 300;
+  var LB_RETRY = 20000;                         /* 連不上時，隔多久再試 */
+  var LB_TOP = 200;
+  var KD_GOAL0 = KD_GOAL;                       /* 喵喵過街的終點步數(過街激戰執行中會暫時改掉，所以先記下來) */
+  var LB_GAMES = ["rps", "qx", "tw", "kd", "kv"];
+  var LB_TAB = { rps: "喵拳", qx: "快消", tw: "疊罐", kd: "過街", kv: "激戰", all: "玩家" };
+
+  function lsGet(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function lbReq(method, path, body) {
+    var ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    var tm = setTimeout(function () { if (ctl) ctl.abort(); }, 9000);
+    var opt = { method: method, cache: "no-store" };
+    if (ctl) opt.signal = ctl.signal;
+    if (body !== undefined) opt.body = JSON.stringify(body);
+    return fetch(LB_CFG.databaseURL + "/" + LB_ROOT + path + ".json", opt).then(function (r) {
+      clearTimeout(tm);
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    }, function (e) { clearTimeout(tm); throw e; });
+  }
+  function num(v) { return typeof v === "number" && isFinite(v) ? v : 0; }
+  function r3(v) { return Math.round(num(v) * 1000) / 1000; }
+
+  /* ---------- 一個暱稱要上傳的內容 ---------- */
+  function lbBoard(P, g) {
+    var G = (P.games || {})[g] || {};
+    if (g === "rps") return G.played && num(G.best) > 0 ? { w: G.best, at: num(G.at) } : null;
+    if (g === "qx") return num(G.bestN) > 0 ? { n: G.bestN, sec: r3(G.best), all: G.bestN >= QX_TOTAL, at: num(G.at) } : null;
+    if (g === "tw") return G.best && num(G.best.h) > 0 ? { h: G.best.h, sec: r3(G.best.sec), at: num(G.best.at) } : null;
+    if (g === "kd") return G.best && num(G.best.n) > 0 ? { n: G.best.n, sec: r3(G.best.sec), home: G.best.n >= KD_GOAL0, at: num(G.best.at) } : null;
+    if (g === "kv") return G.best && num(G.best.sec) > 0 ? { sec: r3(G.best.sec), wins: num(G.wins), at: num(G.best.at) } : null;
+    return null;
+  }
+  /* 自訂頭像：縮成 64px 小圖再上傳(原圖太大) */
+  var thumbs = {};
+  function thumbFor(P) {
+    var src = P.customAv;
+    if (!src) return null;
+    var key = src.length + ":" + src.slice(-48), t = thumbs[P.id];
+    if (t && t.key === key) return t.img;
+    if (t && t.wait === key) return null;
+    thumbs[P.id] = { wait: key };
+    var im = new Image();
+    im.onload = function () {
+      var out = null;
+      try {
+        var c = document.createElement("canvas"), x = c.getContext("2d"), s = Math.min(im.width, im.height) || 1;
+        c.width = c.height = 64;
+        x.drawImage(im, (im.width - s) / 2, (im.height - s) / 2, s, s, 0, 0, 64, 64);
+        out = c.toDataURL("image/webp", 0.82);
+        if (out.indexOf("data:image/webp") !== 0) out = c.toDataURL("image/jpeg", 0.82);
+      } catch (e) { out = null; }
+      thumbs[P.id] = { key: key, img: out };
+      lbKick(200);
+    };
+    im.onerror = function () { thumbs[P.id] = { key: key, img: null }; };
+    im.src = src;
+    return null;
+  }
+  function lbPlayer(P) {
+    var plays = {}, custom = P.profile.av === "custom";
+    LB_GAMES.forEach(function (g) { plays[g] = (P.stats && P.stats[g] && P.stats[g].plays) || 0; });
+    var o = { n: P.profile.name, av: P.profile.av || "def", plays: plays };
+    if (custom) { var im = thumbFor(P); if (im) o.img = im; }
+    return o;
+  }
+  function localProfiles() {
+    var list = (S.profiles || []).map(function (P) { return D && P.id === D.id ? D : P; });
+    if (D && !list.some(function (P) { return P.id === D.id; })) list.push(D);
+    return list;
+  }
+
+  /* ---------- 上傳：只傳有變動的部分 ---------- */
+  var lbBusy = false, lbDirty = false, lbTimer = 0, lbNext = 0;
+  var lbState = { ok: null, at: 0 };            /* ok：true 連得上／false 連不上／null 還沒試過 */
+  function lbKick(delay) {
+    clearTimeout(lbTimer);
+    lbTimer = setTimeout(function () { lbSync(false); }, delay == null ? 1200 : delay);
+  }
+  function lbJobs() {
+    var sent = lsGet(LB_SENT, {}), jobs = [], now = Date.now();
+    if (D) snapshot();
+    localProfiles().forEach(function (P) {
+      if (!P || !P.id || !P.profile) return;
+      var ps = sent[P.id] || {}, pl = lbPlayer(P), pj = JSON.stringify(pl);
+      if (ps.p !== pj) jobs.push({ m: "PUT", path: "/players/" + P.id, body: Object.assign({ t: now }, pl), pid: P.id, k: "p", j: pj });
+      LB_GAMES.forEach(function (g) {
+        var b = lbBoard(P, g), bj = JSON.stringify(b);
+        if ((ps[g] || "null") === bj) return;
+        jobs.push(b ? { m: "PUT", path: "/boards/" + g + "/" + P.id, body: Object.assign({ t: now }, b), pid: P.id, k: g, j: bj }
+                    : { m: "DELETE", path: "/boards/" + g + "/" + P.id, pid: P.id, k: g, j: bj });
+      });
+    });
+    return jobs;
+  }
+  function lbSync(force) {
+    if (lbBusy) { lbDirty = true; return Promise.resolve(lbState.ok); }
+    if (!force && Date.now() < lbNext) return Promise.resolve(lbState.ok);
+    var jobs = lbJobs(), out = lsGet(LB_OUT, []);
+    if (!jobs.length && !out.length) return Promise.resolve(lbState.ok);
+    lbBusy = true;
+    lbDirty = false;
+    var i = 0;
+    function step() {
+      if (i < jobs.length) {
+        var J = jobs[i++];
+        return lbReq(J.m, J.path, J.body).then(function () {
+          var sent = lsGet(LB_SENT, {});
+          (sent[J.pid] = sent[J.pid] || {})[J.k] = J.j;
+          lsSet(LB_SENT, sent);
+          return step();
+        });
+      }
+      var q = lsGet(LB_OUT, []);
+      if (!q.length) return null;
+      var it = q[0], body = Object.assign({}, it);
+      delete body.pid;
+      delete body.id;
+      return lbReq("POST", "/plays/" + it.pid, body).then(function () {
+        var q2 = lsGet(LB_OUT, []);
+        if (q2.length && q2[0].id === it.id) q2.shift();
+        lsSet(LB_OUT, q2);
+        return step();
+      });
+    }
+    return step().then(function () {
+      lbState = { ok: true, at: Date.now() };
+      lbNext = 0;
+    }, function () {
+      lbState = { ok: false, at: Date.now() };
+      lbNext = Date.now() + LB_RETRY;
+    }).then(function () {
+      lbBusy = false;
+      if (lbDirty) lbKick(300);
+      else if (!lbState.ok) lbKick(LB_RETRY + 100);
+      return lbState.ok;
+    });
+  }
+  /* 每玩完一局：記到待傳清單 */
+  var addLogLocal = addLog;
+  addLog = function (g, txt, nb, score) {
+    addLogLocal(g, txt, nb, score);
+    if (!D) return;
+    var q = lsGet(LB_OUT, []);
+    q.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), pid: D.id, g: g, t: Date.now(), txt: String(txt || ""), nb: !!nb, s: score || null });
+    if (q.length > LB_OUT_MAX) q.splice(0, q.length - LB_OUT_MAX);
+    lsSet(LB_OUT, q);
+    lbNext = 0;
+    lbKick(400);
+  };
+  window.hubAddLog = addLog;
+  setInterval(function () { lbSync(false); }, 6000);        /* 改暱稱、換頭像、清除紀錄…也會跟著同步 */
+  window.addEventListener("online", function () { lbNext = 0; lbKick(500); });
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) lbKick(800); else lbSync(true); });
+  window.addEventListener("hub:profile", function () { lbKick(800); });
+  setTimeout(function () { lbSync(true); }, 2500);           /* 開啟網頁：把這台裝置已有的紀錄補傳上去 */
+
+  /* ---------- 讀取排行榜 ---------- */
+  var lbCache = null, lbCacheAt = 0, lbLoading = null;
+  function lbFetch(force) {
+    if (!force && lbCache && Date.now() - lbCacheAt < 15000) return Promise.resolve(lbCache);
+    if (lbLoading) return lbLoading;
+    lbLoading = Promise.all([lbReq("GET", "/players"), lbReq("GET", "/boards")]).then(function (r) {
+      lbCache = { players: r[0] || {}, boards: r[1] || {} };
+      lbCacheAt = Date.now();
+      lbState = { ok: true, at: Date.now() };
+      lbLoading = null;
+      return lbCache;
+    }, function (e) {
+      lbLoading = null;
+      lbState = { ok: false, at: Date.now() };
+      throw e;
+    });
+    return lbLoading;
+  }
+  /* 本機的成績蓋在下載的資料上：剛破的紀錄還沒傳完、或連不上時，自己也看得到 */
+  function lbMerged(data) {
+    var players = Object.assign({}, data ? data.players : {}), boards = {};
+    LB_GAMES.forEach(function (g) { boards[g] = Object.assign({}, data && data.boards ? data.boards[g] : {}); });
+    if (D) snapshot();
+    localProfiles().forEach(function (P) {
+      if (!P || !P.id || !P.profile) return;
+      var old = players[P.id] || {}, pl = lbPlayer(P);
+      if (!pl.img && old.img && pl.av === "custom") pl.img = old.img;
+      pl.t = Math.max(num(old.t), num(P.last));
+      players[P.id] = pl;
+      LB_GAMES.forEach(function (g) {
+        var b = lbBoard(P, g);
+        if (b) boards[g][P.id] = Object.assign({ t: (boards[g][P.id] || {}).t || Date.now() }, b);
+        else delete boards[g][P.id];
+      });
+    });
+    return { players: players, boards: boards };
+  }
+  function lbSort(g, list) {
+    function at(e) { return num(e.at) || num(e.t) || 9e15; }
+    var cmp = {
+      rps: function (a, b) { return b.w - a.w || at(a) - at(b); },
+      qx: function (a, b) { return b.n - a.n || a.sec - b.sec || at(a) - at(b); },
+      tw: function (a, b) { return b.h - a.h || a.sec - b.sec || at(a) - at(b); },
+      kd: function (a, b) { return b.n - a.n || a.sec - b.sec || at(a) - at(b); },
+      kv: function (a, b) { return a.sec - b.sec || num(b.wins) - num(a.wins) || at(a) - at(b); }
+    }[g];
+    return list.sort(function (a, b) { return cmp(a.e, b.e); });
+  }
+  function lbScore(g, e) {
+    if (g === "rps") return "一輪贏 " + num(e.w) + " 拳";
+    if (g === "qx") return e.n >= QX_TOTAL ? "全破 " + fmt2(e.sec) + " 秒" : num(e.n) + " 張・" + fmt2(e.sec) + " 秒";
+    if (g === "tw") return num(e.h) + " 罐・" + fmt2(e.sec) + " 秒";
+    if (g === "kd") return e.home || e.n >= KD_GOAL0 ? "到家 " + fmt2(e.sec) + " 秒" : num(e.n) + " 步・" + fmt2(e.sec) + " 秒";
+    if (g === "kv") return "完賽 " + fmt2(e.sec) + " 秒";
+    return "";
+  }
+  function lbAv(p) {
+    if (p && p.av === "custom") return p.img || (AVS[0] ? AVS[0].src : "");
+    return avSrc(p && p.av ? p.av : "def", null);
+  }
+
+  /* ---------- 排行榜視窗 ---------- */
+  var IC_LB = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V13h4v7M10 20V8h4v12M16 20v-9h4v9"/><path d="M3 20h18"/></svg>';
+  var lbBtn = el("button", "hub-chip hub-me-lb", IC_LB + "<span>排行榜</span>");
+  lbBtn.type = "button";
+  lbBtn.title = "全體排行榜";
+  bar.insertBefore(lbBtn, bar.querySelector(".hub-me-rec"));
+  var lb = el("div", "hub-modal hub-lbm");
+  lb.setAttribute("role", "dialog");
+  lb.setAttribute("aria-label", "排行榜");
+  lb.innerHTML = '<div class="hub-dlg hub-lbdlg">' +
+    '<div class="hub-dlg-h hub-lb-h">' + IC_LB + '<b>全體排行榜</b><button class="hub-x" type="button" title="關閉" aria-label="關閉">✕</button></div>' +
+    '<div class="hub-lb-tabs">' + LB_GAMES.concat(["all"]).map(function (g) {
+      return '<button type="button" class="hub-lb-tab" data-g="' + g + '">' + LB_TAB[g] + "</button>";
+    }).join("") + "</div>" +
+    '<div class="hub-lb-sub"></div>' +
+    '<div class="hub-lb-list"></div>' +
+    '<div class="hub-lb-foot"><span class="hub-lb-st"></span><button class="hub-btn hub-lb-re" type="button">重新整理</button><button class="hub-btn hub-lb-ok" type="button">關閉</button></div>' +
+    "</div>";
+  stage.appendChild(lb);
+  var lbTab = "rps", lbData = null, lbErr = false, lbWait = false;
+  var LB_SUB = {
+    rps: "一輪 3 次機會裡贏最多拳",
+    qx: "消最多張，同張數比秒數",
+    tw: "疊最高，同罐數比秒數",
+    kd: "跑最多步，同步數比秒數",
+    kv: "最快完賽時間・另列奪冠次數",
+    all: "依遊玩總場數排列"
+  };
+  function rankHTML(i) {
+    return '<span class="rk' + (i < 3 ? " m" + (i + 1) : "") + '">' + (i + 1) + "</span>";
+  }
+  function rowHTML(i, pid, p, score, extra) {
+    var me = D && pid === D.id;
+    return '<div class="hub-lb-row' + (me ? " me" : "") + '">' + rankHTML(i) +
+      '<img class="hub-av" alt="" src="' + esc(lbAv(p)) + '">' +
+      '<span class="nm">' + esc(p && p.n ? p.n : "玩家") + (me ? "<i>你</i>" : "") + "</span>" +
+      '<span class="sc">' + score + "</span>" +
+      '<span class="ex">' + extra + "</span></div>";
+  }
+  function renderLb() {
+    lb.querySelectorAll(".hub-lb-tab").forEach(function (b) { b.classList.toggle("on", b.dataset.g === lbTab); });
+    lb.querySelector(".hub-lb-sub").textContent = LB_SUB[lbTab];
+    var M = lbMerged(lbData), rows = [], g = lbTab;
+    if (g === "all") {
+      rows = Object.keys(M.players).map(function (pid) {
+        var p = M.players[pid] || {}, n = 0;
+        LB_GAMES.forEach(function (k) { n += num(p.plays && p.plays[k]); });
+        return { pid: pid, p: p, n: n };
+      }).filter(function (r) { return r.n > 0 || (D && r.pid === D.id); });
+      rows.sort(function (a, b) { return b.n - a.n || num(b.p.t) - num(a.p.t); });
+    } else {
+      var B = M.boards[g] || {};
+      rows = lbSort(g, Object.keys(B).map(function (pid) { return { pid: pid, e: B[pid] || {}, p: M.players[pid] || {} }; }));
+    }
+    var meAt = D ? rows.findIndex(function (r) { return r.pid === D.id; }) : -1;
+    var show = rows.slice(0, LB_TOP), html = show.map(function (r, i) {
+      if (g === "all") return rowHTML(i, r.pid, r.p, "共 " + r.n + " 場", r.p.t ? when(r.p.t) : "");
+      var plays = num(r.p.plays && r.p.plays[g]);
+      var ex = g === "kv" ? "奪冠 " + num(r.e.wins) + " 次" : (plays ? plays + " 場" : "");
+      return rowHTML(i, r.pid, r.p, lbScore(g, r.e), ex);
+    });
+    if (meAt >= LB_TOP) {
+      var r = rows[meAt];
+      html.push('<div class="hub-lb-gap">⋯</div>' + rowHTML(meAt, r.pid, r.p, g === "all" ? "共 " + r.n + " 場" : lbScore(g, r.e), ""));
+    }
+    var list = lb.querySelector(".hub-lb-list");
+    if (!rows.length) list.innerHTML = '<div class="hub-empty">' + (lbWait ? "讀取中…" : "還沒有人上榜<br>玩一局就能登上排行榜！") + "</div>";
+    else list.innerHTML = html.join("");
+    var st = lb.querySelector(".hub-lb-st");
+    var meTxt = g !== "all" ? (meAt >= 0 ? "你是第 " + (meAt + 1) + " 名" : "你還沒上榜") : "";
+    if (lbWait) st.innerHTML = '<span class="wait">讀取中…</span>';
+    else if (lbErr) st.innerHTML = '<span class="err">' + (lbData ? "暫時連不上，先顯示上次讀到的排行榜" : "暫時連不上，只顯示這台裝置的紀錄") + "</span>";
+    else st.innerHTML = "共 " + rows.length + " 位" + (meTxt ? "・" + meTxt : "") + '<span class="tm">　' + (lbCacheAt ? when(lbCacheAt).slice(6) + " 更新" : "") + "</span>";
+  }
+  function loadLb(force) {
+    lbWait = !lbData;
+    renderLb();
+    var re = lb.querySelector(".hub-lb-re");
+    re.disabled = true;
+    lbSync(true).then(function (up) { return lbFetch(force || up === false); }).then(function (d) {
+      lbData = d;
+      lbErr = false;
+    }, function () {
+      lbErr = true;
+    }).then(function () {
+      lbWait = false;
+      re.disabled = false;
+      if (lb.classList.contains("on")) renderLb();
+    });
+  }
+  function openLb() {
+    lbTab = (D && D.log && D.log[0] && LB_TAB[D.log[0].g]) ? D.log[0].g : lbTab;
+    lb.classList.add("on");
+    loadLb(false);
+    lb.querySelector(".hub-lb-list").scrollTop = 0;
+  }
+  function closeLb() { lb.classList.remove("on"); }
+  lbBtn.addEventListener("click", openLb);
+  lb.querySelector(".hub-x").addEventListener("click", closeLb);
+  lb.querySelector(".hub-lb-ok").addEventListener("click", closeLb);
+  lb.querySelector(".hub-lb-re").addEventListener("click", function () { loadLb(true); });
+  lb.addEventListener("click", function (e) { if (e.target === lb) closeLb(); });
+  lb.querySelector(".hub-lb-tabs").addEventListener("click", function (e) {
+    var b = e.target.closest(".hub-lb-tab");
+    if (!b) return;
+    lbTab = b.dataset.g;
+    renderLb();
+    lb.querySelector(".hub-lb-list").scrollTop = 0;
+  });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && lb.classList.contains("on")) closeLb(); });
+  window.hubLb = { open: openLb, sync: lbSync, state: function () { return lbState; }, fetch: lbFetch };
+
 
   /* ---------- 啟動 ---------- */
   /* 開機畫面按「點擊開始」後(hub_boot.js)：先選「未設定」(建立)或「已設定」(從名單選) */
