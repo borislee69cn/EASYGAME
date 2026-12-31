@@ -11171,6 +11171,26 @@ var kv = null;
     { k: "bag", nm: "宣傳單", ds: "隨風吹去貼住一位，" + BAG_SEC + "秒看不到！" },   /* 12-31「海報紙 改名為 宣傳單」(註解裡的舊名一併改了；程式代號還是 bag／poster) */
     { k: "mirror", nm: "反射鏡", ds: "把攻擊彈回給出手的人，可疊加！" }
   ];
+  /* 2026/12-31 使用者：「名次越落後的玩家，開到無敵星/紙飛機/殺手鷹的機率要提升，才有更多機會逆轉劣勢；
+     名次越向前的玩家，開到加速型道具機率要降低，後面才有機會追上 —— 整體走大混戰、落後者也能逆風翻盤」
+     → 開罐那一刻依名次調整每種道具的權重(原本 12 種各 1/12)：
+       u＝(名次−1)／(人數−1)：第 1 名 0、最後一名 1(已經抵達終點的算在前面)
+       第 1 名：加速型(無敵星、紙飛機、大路霸)權重 ×GIFT_FRONT，其他 1
+       中間名次(u＝0.5)：全部 1(就是原本的各 1/12)
+       最後一名：無敵星、紙飛機、殺手鷹權重 ×GIFT_BACK，其他 1
+       其他名次照 u 線性內插。算出來(10 位)：第 1 名 加速型合計約 9%、攻擊 51%、防護 40%；
+       最後一名 無敵星／紙飛機／殺手鷹各約 16.7%(合計 50%)，其他每種約 5.6% */
+  var GIFT_FRONT = { star: 0.3, plane: 0.3, block: 0.3 }, GIFT_BACK = { star: 3, plane: 3, eagle: 3 };
+  function giftW(k, u) {
+    var f = GIFT_FRONT[k] == null ? 1 : GIFT_FRONT[k], b = GIFT_BACK[k] == null ? 1 : GIFT_BACK[k];
+    return u <= 0.5 ? f + (1 - f) * (u / 0.5) : 1 + (b - 1) * ((u - 0.5) / 0.5);
+  }
+  function giftPct(u) {                       /* 每種道具的機率(0～1)，規則說明的表也用這個算 */
+    var tot = 0, m = {};
+    VS_GIFT.forEach(function (g) { m[g.k] = giftW(g.k, u); tot += m[g.k]; });
+    VS_GIFT.forEach(function (g) { m[g.k] /= tot; });
+    return m;
+  }
   /* (彈簧鞋 12-30 移除：不在上面的清單裡，金罐不會開到；程式還在，測試用 kvTest("gift","spring") 叫得出來。
      垃圾袋 12-30 先移除、同一天恢復並改成「宣傳單」(k 還是 "bag")) */
   /* 倒數的數字(2026/12-29 使用者給的圖：「倒數請附用附圖數字」；tools/make_digits.py → kv/digits/*.webp，build_hub.js 填進來) */
@@ -11912,6 +11932,7 @@ var kv = null;
       if (typeof kdVehTick === "function") kdVehTick();
       if (kv.star <= 0 && typeof kdSmpLive !== "undefined" && kdSmpLive.star) kdSmpStop("star", 0.15);
     }
+    kv.rk = order();                         /* 這一格開始時的名次(開罐抽道具用，見 pickGift) */
     for (i = 0; i < kv.pl.length; i++) {
       P = kv.pl[i];
       if (!P.gone) as(P, function () { step(P, dt); });
@@ -13042,13 +13063,23 @@ var kv = null;
   function fallV(P) { return kdClamp(P.fall.t / PLANE_FALL, 0, 1); }
   function fallLift(P) { var v = fallV(P); return P.fall.h * (1 - v * v); }
   function fallZ(P) { return P.fall.zf + (P.fall.z - P.fall.zf) * fallV(P); }
+  /* 依開罐那一刻的名次抽道具。名次用這一格開始時存的 kv.rk(在 as() 裡面別人的 far 是換過的，不能現算) */
+  function rankU(P) {
+    var rk = kv.rk || {}, n = kv.pl.length, r = rk[P.id];
+    return n > 1 && r ? kdClamp((r - 1) / (n - 1), 0, 1) : 0.5;
+  }
+  function pickGift(P) {
+    var m = giftPct(rankU(P)), x = Math.random(), i;
+    for (i = 0; i < VS_GIFT.length - 1; i++) { x -= m[VS_GIFT[i].k]; if (x < 0) break; }
+    return VS_GIFT[i].k;
+  }
   /* 黃金罐頭：走到那一排就開，馬上生效(對戰不暫停) */
   function openCan(P) {
     var p = kd.p, c = kd.can, forced = kv.forceGift;
     kv.forceGift = null;
     kd.count++;
     P.canIdx++;
-    var g = giftFix(forced || VS_GIFT[Math.floor(Math.random() * VS_GIFT.length)].k);   /* 無敵星／紙飛機／大路霸／閃電雲／龍捲風／踢皮球／避雷針／防風罩／安全帽／殺手鷹／宣傳單／反射鏡 各 1/12(沒有小魚乾) */
+    var g = giftFix(forced || pickGift(P));   /* 無敵星／紙飛機／大路霸／閃電雲／龍捲風／踢皮球／避雷針／防風罩／安全帽／殺手鷹／宣傳單／反射鏡；12-31 起機率依名次(見 GIFT_FRONT／GIFT_BACK) */
     if (!P.npc) {
       kdSnd("can");
       kdSnd("open");
@@ -15210,6 +15241,16 @@ var kv = null;
   }
 
   /* ---------- 規則說明 ---------- */
+  /* 規則說明裡的機率表：第 1 名／中間／最後一名各開到什麼的機率(由 giftPct 算，改權重表會跟著變) */
+  function giftOddsHTML() {
+    var n = WHO.length, rows = [[1, "第 1 名"], [3, "第 3 名"], [Math.ceil(n / 2), "第 " + Math.ceil(n / 2) + " 名"], [n - 2, "第 " + (n - 2) + " 名"], [n, "第 " + n + " 名（最後）"]];
+    var pc = function (v) { return (v * 100).toFixed(1) + "%"; };
+    return '<table class="qx-lvtab kd-tab kv-odds"><thead><tr><th>名次</th><th>無敵星</th><th>紙飛機</th><th>大路霸</th><th>殺手鷹</th><th>其他每種</th></tr></thead><tbody>\n' +
+      rows.map(function (r) {
+        var m = giftPct(n > 1 ? (r[0] - 1) / (n - 1) : 0.5);
+        return "<tr><td>" + r[1] + "</td><td>" + pc(m.star) + "</td><td>" + pc(m.plane) + "</td><td>" + pc(m.block) + "</td><td>" + pc(m.eagle) + "</td><td>" + pc(m.bolt) + "</td></tr>\n";
+      }).join("") + "</tbody></table>\n<p>各道具的效果：</p>\n";
+  }
   function rulesHTML() {
     var T = KD_STAGES.slice(0, N_STAGE), v0 = T[0].road;
     var nn = function (k, i) { var r = SEG_N[k][i]; return r[0] === r[1] ? r[0] + "" : r[0] + "～" + r[1]; };
@@ -15229,7 +15270,7 @@ var kv = null;
       "<li><b>黃金罐頭</b>：每隔 " + CAN_GAP[0] + "～" + CAN_GAP[1] + " 步的草地上，" + ALL_ZH + "各有一罐，放在各自的跑道上（同一排；頭上有黃色箭頭的是你的），走到那一排就自動開罐，得到的「開罐驚喜」各自隨機。比賽中<b>開罐不暫停</b>，拿到馬上生效。</li>\n" +
       "<li>開罐驚喜大多<b>只對開罐的那一位有效</b>；例外是無敵星撞飛的車會撞到同一排的其他人、閃電雲會劈其他所有人、龍捲風會捲走另一位玩家、踢皮球會打中別人、殺手鷹會叼走第 1 名，以及宣傳單會貼住另一位玩家的畫面（見下表）。</li>\n" +
       "<li><b>防護道具</b>（避雷針、防風罩、安全帽、反射鏡）：拿到後顯示在<b>畫面左側</b>，同一種可以<b>疊加</b>（右下角的數字＝還有幾個）；被對應的攻擊打到、或被車撞到（安全帽）時<b>自動擋下一次、用掉一個</b>。正在無敵時本來就打不到，不會用掉道具。NPC 開到也一樣有效；道具只在這一場有效。</li>\n" +
-      "</ol>\n<h4>開罐驚喜</h4>\n<p>隨機得到以下其中一種（各 1/" + VS_GIFT.length + "）：</p>\n" +
+      "</ol>\n<h4>開罐驚喜</h4>\n<p>隨機得到以下其中一種。<b>機率看開罐那一刻的名次</b>：越落後越容易開到無敵星、紙飛機、殺手鷹，越前面越不容易開到加速型道具（無敵星、紙飛機、大路霸），落後的也有機會逆風翻盤！</p>\n" + giftOddsHTML() +
       '<table class="qx-lvtab kd-tab"><tbody>\n' +
       "<tr><td><b>無敵星</b></td><td>" + KD_STAR_SEC + " 秒內什麼都不怕，掉進河裡也不會落水；<b>碰到的車會被撞飛</b>，沿著路翻滾出去 —— 同一排的其他玩家被滾過來的車撞到，也要退回休息區。列車撞不飛，直接穿過去（時間到的那一刻正在列車裡，會等列車開過去才恢復）</td></tr>\n" +
       "<tr><td><b>紙飛機</b></td><td>搭上紙飛機往前飛 " + PLANE_STEP[0] + "～" + PLANE_STEP[1] + " 步，一定降落在草地上，落地後有一下下無敵。<b>飛行中被閃電雲劈到會被打下來</b>：掉回當下那一排（掉在馬路上被車撞到、掉進河裡，一樣退回休息區），落地後原地暈眩 " + STUN + " 秒</td></tr>\n" +
@@ -15482,6 +15523,13 @@ var kv = null;
     if (cmd === "bots") { if (a) Object.keys(a).forEach(function (k) { Object.assign(BOTS[k], a[k]); }); return JSON.parse(JSON.stringify(BOTS)); }
     if (cmd === "auto") { kv.autoMe = a === false ? null : a || "一般"; if (kv.state === "play") kv.meBot = kv.autoMe ? { P: KD_BOTS[kv.autoMe] || KD_BOTS["一般"], wait: 0, prof: "me", lag: -1 } : null; }
     else if (cmd === "god") kv.god = a !== false;
+    else if (cmd === "pick") {               /* 測試：假裝我是第 a 名，抽 b 次道具，回傳每種開到幾次 */
+      var rk0 = kv.rk, cnt = {}, j;
+      kv.rk = { me: +a || 1 };
+      for (j = 0; j < (+b || 1000); j++) { var k0 = pickGift(kv.me); cnt[k0] = (cnt[k0] || 0) + 1; }
+      kv.rk = rk0;
+      return cnt;
+    }
     else if (cmd === "count") { if (kv.state === "play" && !kv.go) kv.cd = +a || 0.05; }
     else if (cmd === "z") S(function () {
       /* 直接跳到第 a 排(往回找最近的草地)；b＝誰(預設我) */
